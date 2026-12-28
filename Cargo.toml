@@ -1,0 +1,45 @@
+[workspace]
+resolver = "2"
+members = ["crates/protocol", "crates/cards", "crates/client", "crates/version", "crates/updates",
+    "crates/speech", "crates/speech-codec", "crates/voice", "bridge/core", "bridge/desktop", "bridge/server", "hub", "app/src-tauri"]
+
+[workspace.dependencies]
+anyhow = "1"
+hex = "0.4"
+rand = "0.8"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rusqlite = { version = "0.41", default-features = false, features = ["bundled", "cache"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+unimatrix-protocol = { path = "crates/protocol" }
+unimatrix-cards = { path = "crates/cards" }
+unimatrix-client = { path = "crates/client" }
+unimatrix-version = { path = "crates/version" }
+unimatrix-updates = { path = "crates/updates" }
+unimatrix-speech-codec = { path = "crates/speech-codec" }
+
+# One version for every program. The first two parts are the release, raised here by
+# hand when one is made (README, Releasing). The last part is worked out for each build:
+# the commits since this line last changed (packaging/version.sh), so leave it at 0.
+# It stays below the dependencies, which hub/Dockerfile copies from here on.
+[workspace.package]
+version = "0.7.0"
+edition = "2021"
+license = "FSL-1.1-ALv2"
+
+# The App's voice is too slow to listen to unoptimised, so it is optimised in debug builds too.
+[profile.dev.package.xn]
+opt-level = 3
+
+[profile.dev.package.ptts]
+opt-level = 3
+
+# Packing a spoken sentence takes a second unoptimised, and a few milliseconds optimised.
+[profile.dev.package.unsafe-libopus]
+opt-level = 3

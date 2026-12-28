@@ -1,0 +1,20 @@
+# The Bridge Service for a server without a screen. It runs as the user who is
+# signed in to Claude Code or Codex and owns the project folders, so it is a user
+# service: systemctl --user enable --now unimatrix-bridge-server, and
+# loginctl enable-linger <user> to keep it running without a login.
+[Unit]
+Description=UniMatrix Bridge Service
+Documentation=file:///usr/share/doc/unimatrix-bridge-server/install-bridge-server.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+# Where claude and codex are: PATH=... from the user's own shell, since a user
+# service does not get the PATH a login shell sets up.
+EnvironmentFile=-%h/.config/unimatrix-bridge-server/env
+ExecStart=/usr/bin/unimatrix-bridge-server run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

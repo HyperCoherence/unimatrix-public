@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The page's canvas colour, shown at launch and behind the system bars. -->
+    <color name="canvas">#FFF5F5F7</color>
+</resources>

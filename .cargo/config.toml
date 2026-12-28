@@ -1,0 +1,15 @@
+[env]
+# ggml, the engine of parakeet.cpp (crates/speech), is built for a fixed set of
+# processor features rather than for those of the computer building it, so a
+# release runs on any x86-64 computer with AVX2: Intel since 2013 and AMD since 2015.
+GGML_NATIVE = "OFF"
+GGML_AVX = "ON"
+GGML_AVX2 = "ON"
+GGML_FMA = "ON"
+GGML_F16C = "ON"
+GGML_BMI2 = "ON"
+
+# The oldest macOS the Mac programs run on, as in the two tauri.macos.conf.json. Without it the C and C++
+# in them, such as the speech engine, is compiled for the newest macOS that the Xcode there knows, and
+# the program does not start on an older one. An iPhone build goes by IPHONEOS_DEPLOYMENT_TARGET.
+MACOSX_DEPLOYMENT_TARGET = "12.0"

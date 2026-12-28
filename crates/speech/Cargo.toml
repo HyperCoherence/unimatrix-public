@@ -1,0 +1,25 @@
+[package]
+name = "unimatrix-speech"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+links = "parakeet"
+
+[[bin]]
+name = "unimatrix-speech"
+path = "src/main.rs"
+
+[features]
+# Runs Fluid Speech Pro on the graphics card through Vulkan, where the computer
+# has one. Releases leave it off: the processor is quick enough, and the build
+# then needs no Vulkan SDK.
+gpu = []
+
+[dependencies]
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[build-dependencies]
+cc = "1"
+cmake = "0.1"

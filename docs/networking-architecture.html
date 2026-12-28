@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniMatrix — Networking Architecture</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f5f5f7;
+    --surface-hover: #ececef;
+    --ink: #1d1d1f;
+    --ink-2: #515154;
+    --ink-3: #86868b;
+    --line: #e5e5ea;
+    --line-strong: #d2d2d7;
+    --blue: #0071e3;
+    --blue-soft: #eef6ff;
+    --blue-line: #b6d8fe;
+    --green: #1d7f46;
+    --green-soft: #eefaf2;
+    --amber: #9a5b00;
+    --amber-soft: #fff7e8;
+    --slate: #3a3a3c;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    line-height: 1.5;
+    font-size: 15px;
+  }
+
+  /* Top nav */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: saturate(180%) blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color 0.15s ease;
+  }
+
+  .nav-links a:hover { color: var(--blue); }
+
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 24px 88px;
+  }
+
+  /* Hero */
+  .hero {
+    margin-bottom: 44px;
+  }
+
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(32px, 4.4vw, 48px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+  }
+
+  .hero p {
+    margin: 0;
+    max-width: 760px;
+    font-size: 17px;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  .pillars {
+    margin-top: 24px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .pillar {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+
+  .pillar-k {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    margin-bottom: 4px;
+  }
+
+  .pillar-v {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  /* Sections */
+  section {
+    margin-top: 56px;
+    scroll-margin-top: 72px;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 26px;
+    letter-spacing: -0.025em;
+    font-weight: 700;
+  }
+
+  .sec-meta {
+    font-size: 13px;
+    color: var(--ink-3);
+    font-family: var(--mono);
+  }
+
+  /* Segmented controls / tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  button.tab {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  button.tab:hover {
+    background: var(--surface);
+  }
+
+  button.tab.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+
+  button.action {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  button.action:hover { background: var(--surface); }
+  button.action.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  /* Card container */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  /* Topology section */
+  .topo-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .svg-wrap {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    overflow: hidden;
+  }
+
+  svg.topology {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .node-box {
+    fill: #ffffff;
+    stroke: #d2d2d7;
+    stroke-width: 1.5;
+    transition: stroke 0.2s ease, fill 0.2s ease;
+  }
+
+  .node-box.active {
+    fill: #eef6ff;
+    stroke: #0071e3;
+    stroke-width: 2;
+  }
+
+  .node-title {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 600;
+    fill: #1d1d1f;
+  }
+
+  .node-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    fill: #6e6e73;
+  }
+
+  .zone-rect {
+    fill: #f8f8fa;
+    stroke: #e5e5ea;
+    stroke-dasharray: 4 4;
+    rx: 12;
+  }
+
+  .zone-label {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    fill: #86868b;
+  }
+
+  .edge {
+    fill: none;
+    stroke: #d2d2d7;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+    opacity: 0.45;
+  }
+
+  .edge.active {
+    stroke: #0071e3;
+    stroke-width: 2.8;
+    opacity: 1;
+    stroke-dasharray: 8 6;
+    animation: flow 1.1s linear infinite;
+  }
+
+  .edge.active.reverse {
+    animation: flowRev 1.1s linear infinite;
+  }
+
+  .edge-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    fill: #86868b;
+    transition: fill 0.2s ease, font-weight 0.2s ease;
+  }
+
+  .edge-label.active {
+    fill: #0071e3;
+    font-weight: 600;
+  }
+
+  @keyframes flow {
+    from { stroke-dashoffset: 28; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes flowRev {
+    from { stroke-dashoffset: 0; }
+    to { stroke-dashoffset: 28; }
+  }
+
+  .flow-detail {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 18px;
+  }
+
+  .flow-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .flow-title {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 0;
+  }
+
+  .flow-summary {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  .flow-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  .chip {
+    display: inline-block;
+    white-space: nowrap;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+
+  .chip.blue {
+    background: var(--blue-soft);
+    border-color: var(--blue-line);
+    color: var(--blue);
+  }
+
+  .chip.green {
+    background: var(--green-soft);
+    border-color: #bfe8cf;
+    color: var(--green);
+  }
+
+  .chip.amber {
+    background: var(--amber-soft);
+    border-color: #f3d49b;
+    color: var(--amber);
+  }
+
+  .steps-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .step-item {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .step-item:hover { background: var(--surface-hover); }
+
+  .step-item.current {
+    background: var(--blue-soft);
+    border-color: var(--blue-line);
+  }
+
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    font-size: 11px;
+    font-weight: 600;
+    display: grid;
+    place-items: center;
+    color: var(--ink-2);
+  }
+
+  .step-item.current .step-num {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  .step-body strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .step-body span {
+    display: block;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    margin-top: 2px;
+  }
+
+  .step-controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  /* Routing priority & matrix */
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 18px;
+  }
+
+  .ladder {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rung {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .rung-rank {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+  }
+
+  .rung h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .rung p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+
+  .fallback-note {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--ink-2);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+
+  /* Tables */
+  .table-wrap {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    text-align: left;
+  }
+
+  th {
+    padding: 11px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    color: var(--ink);
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 12.2px;
+    background: var(--surface);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: var(--ink);
+  }
+
+  /* Packet inspector */
+  .packet-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .layers-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .layer-card {
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    position: relative;
+  }
+
+  .layer-card:hover { background: #fafafa; }
+
+  .layer-card.selected {
+    background: var(--blue-soft);
+    border-color: var(--blue);
+  }
+
+  .layer-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .layer-name {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .layer-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .layer-card.selected .layer-tag { color: var(--blue); }
+
+  .layer-sub {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    margin-top: 3px;
+  }
+
+  .layer-indent-1 { margin-left: 12px; }
+  .layer-indent-2 { margin-left: 24px; }
+  .layer-indent-3 { margin-left: 36px; }
+  .layer-indent-4 { margin-left: 48px; }
+
+  .inspector-box {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 18px;
+  }
+
+  .inspector-box h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    letter-spacing: -0.015em;
+  }
+
+  .inspector-box p {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+
+  pre {
+    margin: 0;
+    padding: 14px;
+    background: #1d1d1f;
+    color: #f5f5f7;
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-x: auto;
+  }
+
+  .byte-strip {
+    display: grid;
+    grid-template-columns: 1.2fr 0.7fr 1.6fr;
+    gap: 6px;
+    margin: 12px 0;
+  }
+
+  .byte-cell {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }
+
+  .byte-cell strong {
+    display: block;
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .envelope-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin: 12px 0 10px;
+  }
+
+  .env-btn {
+    appearance: none;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .env-btn.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  /* Quotas grid */
+  .quotas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .quota-card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 16px;
+  }
+
+  .quota-card h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .kv {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+
+  .kv:last-child { border-bottom: 0; }
+  .kv span { color: var(--ink-2); }
+  .kv strong { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: var(--ink); text-align: right; }
+
+  footer {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 24px 48px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--ink-3);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 960px) {
+    .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .topo-grid, .two-col, .packet-grid, .quotas-grid { grid-template-columns: 1fr; }
+    .layer-indent-1, .layer-indent-2, .layer-indent-3, .layer-indent-4 { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-inner">
+    <div class="brand">UniMatrix Networking Architecture</div>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#flows">Flows</a>
+      <a href="#routing">Routing</a>
+      <a href="#packets">Packets &amp; Crypto</a>
+      <a href="#ports">Ports &amp; Discovery</a>
+      <a href="#routes">HTTP Routes</a>
+      <a href="#limits">Limits &amp; Timeouts</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <h1>Zero-account, end-to-end sealed networking.</h1>
+    <p>
+      Every message between an App and a Bridge Service uses the exact same HPKE-encrypted, Ed25519-signed packet—whether it travels over loopback, local Wi-Fi, or the Task Hub. The Task Hub holds no accounts and cannot read, forge, or retarget any message.
+    </p>
+    <div class="pillars">
+      <div class="pillar">
+        <div class="pillar-k">Identity</div>
+        <div class="pillar-v">Ed25519 + X25519 keys</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-k">Encryption</div>
+        <div class="pillar-v">HPKE ChaCha20-Poly1305</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-k">Pairing</div>
+        <div class="pillar-v">SPAKE2 8-char code / QR</div>
+      </div>
+      <div class="pillar">
+        <div class="pillar-k">Transport</div>
+        <div class="pillar-v">Direct first, Hub fallback</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. INTERACTIVE TOPOLOGY & FLOWS -->
+  <section id="flows">
+    <div class="sec-head">
+      <h2>Communication Flows</h2>
+      <span class="sec-meta">crates/client/src/link.rs · bridge/core/src/direct.rs · hub/src/relay.rs</span>
+    </div>
+
+    <div class="tabs" id="flow-tabs" role="tablist" aria-label="Network flows">
+      <button class="tab active" data-flow="loopback" role="tab" aria-selected="true">Same computer</button>
+      <button class="tab" data-flow="lan" role="tab" aria-selected="false">Same network (LAN)</button>
+      <button class="tab" data-flow="hub" role="tab" aria-selected="false">Remote (Task Hub)</button>
+      <button class="tab" data-flow="pairing" role="tab" aria-selected="false">Short-code pairing</button>
+      <button class="tab" data-flow="rooms" role="tab" aria-selected="false">Rooms (Bridge ↔ Bridge)</button>
+      <button class="tab" data-flow="push" role="tab" aria-selected="false">Wake phone (Push)</button>
+    </div>
+
+    <div class="panel">
+      <div class="topo-grid">
+        <div class="svg-wrap">
+          <svg class="topology" viewBox="0 0 680 390" role="img" aria-label="UniMatrix network topology diagram">
+            <defs>
+              <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#c7c7cc"/>
+              </marker>
+              <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0071e3"/>
+              </marker>
+            </defs>
+
+            <!-- Zones -->
+            <rect class="zone-rect" x="14" y="14" width="652" height="178"/>
+            <text class="zone-label" x="28" y="34">Local Computer / Private LAN (IPv4 + mDNS UDP 5353)</text>
+
+            <rect class="zone-rect" x="14" y="210" width="652" height="166"/>
+            <text class="zone-label" x="28" y="230">Internet (HTTPS TCP 443 / HTTP TCP 8787)</text>
+
+            <!-- Edges -->
+            <!-- App <-> Machine A (Direct Loopback / LAN) -->
+            <path id="edge-direct" class="edge" d="M 190 112 L 266 112"/>
+            <text id="lbl-direct" class="edge-label" x="228" y="102" text-anchor="middle">Direct HTTP</text>
+
+            <!-- App <-> Machine A (mDNS) -->
+            <path id="edge-mdns" class="edge" d="M 190 132 Q 228 164 266 132"/>
+            <text id="lbl-mdns" class="edge-label" x="228" y="166" text-anchor="middle">mDNS :5353</text>
+
+            <!-- Machine A <-> Machine B (Direct Rooms) -->
+            <path id="edge-rooms-direct" class="edge" d="M 436 112 L 496 112"/>
+            <text id="lbl-rooms-direct" class="edge-label" x="466" y="102" text-anchor="middle">Direct</text>
+
+            <!-- App <-> Task Hub -->
+            <path id="edge-app-hub" class="edge" d="M 110 154 L 110 302 L 246 302"/>
+            <text id="lbl-app-hub" class="edge-label" x="122" y="292">HTTPS /v1/relay/*</text>
+
+            <!-- Machine A <-> Task Hub -->
+            <path id="edge-a-hub" class="edge" d="M 351 154 L 351 258"/>
+            <text id="lbl-a-hub" class="edge-label" x="360" y="200">Long-poll / send</text>
+
+            <!-- Machine B <-> Task Hub -->
+            <path id="edge-b-hub" class="edge" d="M 576 154 L 576 238 L 418 238 L 418 258"/>
+            <text id="lbl-b-hub" class="edge-label" x="498" y="231" text-anchor="middle">Relay fallback</text>
+
+            <!-- Task Hub -> FCM -->
+            <path id="edge-hub-fcm" class="edge" d="M 442 302 L 498 302"/>
+            <text id="lbl-hub-fcm" class="edge-label" x="470" y="292" text-anchor="middle">FCM API</text>
+
+            <!-- FCM -> App (Push) -->
+            <path id="edge-fcm-app" class="edge" d="M 576 344 L 576 364 L 78 364 L 78 154"/>
+            <text id="lbl-fcm-app" class="edge-label" x="330" y="357" text-anchor="middle">Sealed Push Data (≤ 3.8 KB)</text>
+
+            <!-- Nodes -->
+            <g id="node-app">
+              <rect class="node-box" x="30" y="70" width="160" height="84" rx="12"/>
+              <text class="node-title" x="46" y="98">UniMatrix App</text>
+              <text class="node-sub" x="46" y="117">unimatrix-client</text>
+              <text class="node-sub" x="46" y="135">Desktop · Android · iOS</text>
+            </g>
+
+            <g id="node-bridge-a">
+              <rect class="node-box" x="266" y="70" width="170" height="84" rx="12"/>
+              <text class="node-title" x="282" y="98">Bridge Service A</text>
+              <text class="node-sub" x="282" y="117">TCP :&lt;ephemeral&gt;</text>
+              <text class="node-sub" x="282" y="135">SQLite · Agents · Files</text>
+            </g>
+
+            <g id="node-bridge-b">
+              <rect class="node-box" x="496" y="70" width="156" height="84" rx="12"/>
+              <text class="node-title" x="512" y="98">Bridge Service B</text>
+              <text class="node-sub" x="512" y="117">TCP :&lt;ephemeral&gt;</text>
+              <text class="node-sub" x="512" y="135">Room peer machine</text>
+            </g>
+
+            <g id="node-hub">
+              <rect class="node-box" x="246" y="258" width="196" height="86" rx="12"/>
+              <text class="node-title" x="262" y="286">Task Hub</text>
+              <text class="node-sub" x="262" y="305">HTTPS :443 · HTTP :8787</text>
+              <text class="node-sub" x="262" y="323">RAM Mailboxes · Pairing</text>
+            </g>
+
+            <g id="node-fcm">
+              <rect class="node-box" x="498" y="258" width="154" height="86" rx="12"/>
+              <text class="node-title" x="514" y="286">Firebase (FCM)</text>
+              <text class="node-sub" x="514" y="305">fcm.googleapis.com</text>
+              <text class="node-sub" x="514" y="323">Android Push Wake</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="flow-detail">
+          <div class="flow-header">
+            <h3 class="flow-title" id="flow-title">Same computer</h3>
+            <span class="chip blue" id="flow-badge">Loopback</span>
+          </div>
+          <p class="flow-summary" id="flow-summary"></p>
+          <div class="flow-facts" id="flow-facts"></div>
+          <ol class="steps-list" id="flow-steps"></ol>
+          <div class="step-controls">
+            <button class="action" id="btn-prev" type="button">Previous step</button>
+            <button class="action primary" id="btn-next" type="button">Next step</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ROUTING PRIORITY & PLATFORM MATRIX -->
+  <section id="routing">
+    <div class="sec-head">
+      <h2>Routing Order &amp; Platform Matrix</h2>
+      <span class="sec-meta">Link::ask_once · Link::direct_way</span>
+    </div>
+
+    <div class="two-col">
+      <div class="panel">
+        <div class="ladder">
+          <div class="rung">
+            <div class="rung-rank">1</div>
+            <div>
+              <h3>Same computer (<code>127.0.0.1</code>)</h3>
+              <p>Reads the Bridge's local discovery JSON file first. Always tried before LAN or Hub; works even if both Local network and Task Hub are switched off.</p>
+            </div>
+          </div>
+          <div class="rung">
+            <div class="rung-rank">2</div>
+            <div>
+              <h3>Same local network (mDNS IPv4)</h3>
+              <p>Uses the IPv4 address resolved from <code>_unimatrix._tcp.local.</code> after confirming <code>machine_id</code> via <code>GET /v1/direct</code>. Skips the Task Hub completely.</p>
+            </div>
+          </div>
+          <div class="rung">
+            <div class="rung-rank">3</div>
+            <div>
+              <h3>Task Hub fallback</h3>
+              <p>If no direct address exists or a direct call fails to connect, the App rests that direct address for <strong>30 s</strong> (<code>DIRECT_REST</code>) and routes through <code>POST /v1/relay/send</code>.</p>
+            </div>
+          </div>
+        </div>
+        <div class="fallback-note">
+          <strong>Mixed-path safety:</strong> Direct and Hub messages share the same monotonic counter. To handle out-of-order delivery across paths, each machine accepts every counter value once within a <strong>30 s</strong> window of the newest and rejects older replays.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>Loopback</th>
+                <th>LAN (mDNS)</th>
+                <th>Task Hub</th>
+                <th>Push Wake</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Windows</strong></td>
+                <td><span class="chip green">Auto</span></td>
+                <td><span class="chip green">Auto</span></td>
+                <td><span class="chip green">Optional</span></td>
+                <td>Desktop toast</td>
+              </tr>
+              <tr>
+                <td><strong>macOS</strong></td>
+                <td><span class="chip green">Auto</span></td>
+                <td><span class="chip green">Auto</span></td>
+                <td><span class="chip green">Optional</span></td>
+                <td>Desktop toast</td>
+              </tr>
+              <tr>
+                <td><strong>Linux</strong></td>
+                <td><span class="chip green">Auto</span></td>
+                <td><span class="chip green">Auto</span></td>
+                <td><span class="chip green">Optional</span></td>
+                <td>Desktop toast</td>
+              </tr>
+              <tr>
+                <td><strong>Android</strong></td>
+                <td>—</td>
+                <td><span class="chip blue">After permission</span></td>
+                <td><span class="chip green">Optional</span></td>
+                <td><span class="chip green">FCM sealed</span></td>
+              </tr>
+              <tr>
+                <td><strong>iOS (iPhone)</strong></td>
+                <td>—</td>
+                <td><span class="chip amber">Hub only today</span></td>
+                <td><span class="chip blue">Required</span></td>
+                <td><span class="chip amber">Planned (APNs)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="fallback-note">
+          <strong>Why iPhone uses the Task Hub today:</strong> <code>find_nearby</code> is compiled out on iOS (<code>#[cfg(not(target_os = "ios"))]</code>) because mDNS browsing requires Apple's Local Network multicast entitlement.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. INTERACTIVE PACKET & CRYPTOGRAPHY INSPECTOR -->
+  <section id="packets">
+    <div class="sec-head">
+      <h2>Packet Anatomy &amp; Cryptography</h2>
+      <span class="sec-meta">crates/protocol/src/seal.rs</span>
+    </div>
+
+    <div class="panel">
+      <div class="packet-grid">
+        <div class="layers-stack" id="layer-stack">
+          <div class="layer-card selected" data-layer="transport">
+            <div class="layer-top">
+              <span class="layer-name">1. Transport &amp; Auth</span>
+              <span class="layer-tag">HTTP/1.1 · HTTPS TLS 1.3</span>
+            </div>
+            <div class="layer-sub">Direct HTTP to Bridge or HTTPS + Bearer token to Task Hub</div>
+          </div>
+
+          <div class="layer-card layer-indent-1" data-layer="sealed">
+            <div class="layer-top">
+              <span class="layer-name">2. Outer Sealed JSON</span>
+              <span class="layer-tag">struct Sealed</span>
+            </div>
+            <div class="layer-sub">Clear routing UUIDs (<code>from</code>, <code>to</code>), ephemeral X25519 key, ciphertext</div>
+          </div>
+
+          <div class="layer-card layer-indent-2" data-layer="hpke">
+            <div class="layer-top">
+              <span class="layer-name">3. HPKE Ciphertext</span>
+              <span class="layer-tag">RFC 9180 Base</span>
+            </div>
+            <div class="layer-sub">X25519-HKDF-SHA256 + ChaCha20-Poly1305 with AAD bound to <code>from || to</code></div>
+          </div>
+
+          <div class="layer-card layer-indent-3" data-layer="plaintext">
+            <div class="layer-top">
+              <span class="layer-name">4. Signed Plaintext Frame</span>
+              <span class="layer-tag">64 B sig + 8 B counter + body</span>
+            </div>
+            <div class="layer-sub">Ed25519 signature over domain, header, monotonic ms counter, and JSON body</div>
+          </div>
+
+          <div class="layer-card layer-indent-4" data-layer="envelope">
+            <div class="layer-top">
+              <span class="layer-name">5. Inner Envelope JSON</span>
+              <span class="layer-tag">enum Envelope</span>
+            </div>
+            <div class="layer-sub"><code>request</code>, <code>response</code>, <code>changed</code>, <code>alert</code>, <code>post</code>, <code>post_received</code></div>
+          </div>
+
+          <div class="layer-card layer-indent-4" data-layer="instruction">
+            <div class="layer-top">
+              <span class="layer-name">6. Action Signature (High-Trust)</span>
+              <span class="layer-tag">SignedInstruction v3</span>
+            </div>
+            <div class="layer-sub">Second Ed25519 signature on Proceed, Allow, Schedule; biometric-gated on phones</div>
+          </div>
+        </div>
+
+        <div class="inspector-box" id="inspector-box">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PORTS, DISCOVERY & FIREWALL -->
+  <section id="ports">
+    <div class="sec-head">
+      <h2>Ports, Discovery &amp; Firewall</h2>
+      <span class="sec-meta">bridge/core/src/direct.rs · hub/src/main.rs</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Component</th>
+            <th>Port &amp; Protocol</th>
+            <th>Bind / Scope</th>
+            <th>Discovery</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Bridge Service</strong><br><span style="color:var(--ink-3);font-size:12px;">Direct listener</span></td>
+            <td><code>TCP :&lt;ephemeral&gt;</code><br>HTTP/1.1 JSON</td>
+            <td><code>0.0.0.0</code> when LAN on;<br><code>127.0.0.1</code> when LAN off</td>
+            <td>Local discovery file + mDNS</td>
+            <td>OS chooses a free port (<code>port = 0</code>). Windows installer adds a private-network firewall rule.</td>
+          </tr>
+          <tr>
+            <td><strong>Bridge Service</strong><br><span style="color:var(--ink-3);font-size:12px;">LAN broadcast</span></td>
+            <td><code>UDP 5353</code><br>mDNS (IPv4 only)</td>
+            <td>Non-loopback IPv4 interfaces</td>
+            <td>Service type <code>_unimatrix._tcp.local.</code></td>
+            <td>Random 12-hex instance name (<code>unimatrix-&lt;rand&gt;.local.</code>) regenerated on every start so machines cannot be tracked across Wi-Fi networks.</td>
+          </tr>
+          <tr>
+            <td><strong>Same-PC discovery</strong></td>
+            <td>Local filesystem</td>
+            <td>Current OS user only</td>
+            <td><code>&lt;machine_id&gt;.json</code></td>
+            <td>
+              Windows: <code>%LOCALAPPDATA%\UniMatrix\direct</code><br>
+              macOS: <code>~/Library/Application Support/UniMatrix/direct</code><br>
+              Linux: <code>$XDG_RUNTIME_DIR/unimatrix-direct</code>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Task Hub (HTTPS)</strong></td>
+            <td><code>TCP 443</code><br>HTTPS (TLS-ALPN-01)</td>
+            <td><code>0.0.0.0:443</code><br>(<code>HUB_HTTPS_ADDR</code>)</td>
+            <td>DNS (<code>HUB_DOMAIN</code>)</td>
+            <td>Automatic Let's Encrypt certificates via <code>rustls-acme</code> when <code>HUB_DOMAIN</code> is configured.</td>
+          </tr>
+          <tr>
+            <td><strong>Task Hub (HTTP)</strong></td>
+            <td><code>TCP 8787</code><br>HTTP/1.1</td>
+            <td><code>0.0.0.0:8787</code><br>(<code>HUB_ADDR</code>)</td>
+            <td>Configured URL</td>
+            <td>Default when <code>HUB_DOMAIN</code> is unset (local testing or behind Caddy / reverse proxy).</td>
+          </tr>
+          <tr>
+            <td><strong>Task Hub → FCM</strong></td>
+            <td><code>TCP 443</code> outbound<br>HTTPS</td>
+            <td>Outbound only</td>
+            <td><code>oauth2.googleapis.com</code><br><code>fcm.googleapis.com</code></td>
+            <td>Enabled when <code>HUB_FCM_CREDENTIALS</code> is provided. Carries only sealed alert blobs (≤ 3,800 B).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. HTTP ROUTES -->
+  <section id="routes">
+    <div class="sec-head">
+      <h2>HTTP Route Reference</h2>
+      <span class="sec-meta">hub/src/lib.rs · bridge/core/src/direct.rs</span>
+    </div>
+
+    <div class="tabs" id="route-tabs">
+      <button class="tab active" data-route="hub">Task Hub Routes</button>
+      <button class="tab" data-route="direct">Bridge Direct Routes</button>
+      <button class="tab" data-route="inner">Sealed Inner API Paths</button>
+    </div>
+
+    <div class="table-wrap" id="route-table-wrap">
+      <!-- Filled by JS -->
+    </div>
+  </section>
+
+  <!-- 6. LIMITS & TIMEOUTS -->
+  <section id="limits">
+    <div class="sec-head">
+      <h2>Timeouts, Quotas &amp; Memory Bounds</h2>
+      <span class="sec-meta">Verified constants across protocol, client, and hub</span>
+    </div>
+
+    <div class="quotas-grid">
+      <div class="quota-card">
+        <h3>Task Hub Relay &amp; RAM</h3>
+        <div class="kv"><span>Max sealed message</span><strong>8 MiB (+4 KiB)</strong></div>
+        <div class="kv"><span>Max waiting / device</span><strong>500 msgs / 32 MiB</strong></div>
+        <div class="kv"><span>Total Hub RAM cap</span><strong>256 MiB default</strong></div>
+        <div class="kv"><span>Uncollected TTL</span><strong>10 min (600 s)</strong></div>
+        <div class="kv"><span>Receive batch size</span><strong>50 msgs</strong></div>
+        <div class="kv"><span>Long-poll hold</span><strong>25 s</strong></div>
+        <div class="kv"><span>Tidy interval</span><strong>60 s</strong></div>
+        <div class="kv"><span>Max paired links / device</span><strong>1,000</strong></div>
+      </div>
+
+      <div class="quota-card">
+        <h3>Client &amp; Bridge Timeouts</h3>
+        <div class="kv"><span>Direct probe timeout</span><strong>1.5 s</strong></div>
+        <div class="kv"><span>Direct failure rest</span><strong>30 s</strong></div>
+        <div class="kv"><span>Normal request wait</span><strong>8 s</strong></div>
+        <div class="kv"><span>Unresponsive quiet</span><strong>20 s</strong></div>
+        <div class="kv"><span>Online threshold</span><strong>45 s</strong></div>
+        <div class="kv"><span>Direct /v1/activity/watch hold</span><strong>25 s srv / 35 s cli, steps every 200 ms</strong></div>
+        <div class="kv"><span>Direct /v1/changes hold</span><strong>25 s srv / 35 s cli</strong></div>
+        <div class="kv"><span>Speech / Display image</span><strong>60 s</strong></div>
+        <div class="kv"><span>Transcribe</span><strong>300 s</strong></div>
+        <div class="kv"><span>Original image</span><strong>180 s</strong></div>
+      </div>
+
+      <div class="quota-card">
+        <h3>Pairing, Push &amp; Security</h3>
+        <div class="kv"><span>Short code format</span><strong>8 chars (3 slot + 5 secret)</strong></div>
+        <div class="kv"><span>Short code TTL</span><strong>5 min (300 s)</strong></div>
+        <div class="kv"><span>Guesses per short code</span><strong>1 (burns on fail)</strong></div>
+        <div class="kv"><span>QR pairing TTL</span><strong>10 min (600 s)</strong></div>
+        <div class="kv"><span>Max pairing message</span><strong>4,096 chars</strong></div>
+        <div class="kv"><span>Signed instruction max age</span><strong>7 days</strong></div>
+        <div class="kv"><span>FCM alert max payload</span><strong>3,800 B</strong></div>
+        <div class="kv"><span>FCM alert rate limit</span><strong>30 / 10 min / App</strong></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>UniMatrix Networking Architecture Reference</span>
+  <span>Self-contained · Zero external requests · Generated from workspace source</span>
+</footer>
+
+<script>
+const FLOWS = {
+  loopback: {
+    title: "Same computer (Loopback)",
+    badge: "Direct · 127.0.0.1",
+    summary: "When the App and Bridge Service run on the same computer, traffic stays on loopback and never leaves the machine.",
+    facts: [
+      { label: "127.0.0.1:<ephemeral>", tone: "blue" },
+      { label: "HTTP/1.1 JSON", tone: "" },
+      { label: "0 bytes to Hub", tone: "green" }
+    ],
+    nodes: ["node-app", "node-bridge-a"],
+    edges: ["edge-direct"],
+    labels: ["lbl-direct"],
+    steps: [
+      {
+        title: "Read local discovery file",
+        desc: "App reads <machine_id>.json in the user-only direct folder to get the Bridge's ephemeral localhost port.",
+        nodes: ["node-app"], edges: []
+      },
+      {
+        title: "Verify machine identity",
+        desc: "App sends GET http://127.0.0.1:<port>/v1/direct (1.5 s timeout) and confirms the returned machine_id matches.",
+        nodes: ["node-app", "node-bridge-a"], edges: ["edge-direct"]
+      },
+      {
+        title: "Send sealed request",
+        desc: "App wraps Envelope::Request in an HPKE + Ed25519 Sealed JSON packet and POSTs it to /v1/direct.",
+        nodes: ["node-app", "node-bridge-a"], edges: ["edge-direct"]
+      },
+      {
+        title: "Receive sealed response inline",
+        desc: "Bridge verifies signature & counter, runs the request against SQLite/agents, and returns the sealed Envelope::Response in the same HTTP call.",
+        nodes: ["node-bridge-a", "node-app"], edges: ["edge-direct"], reverse: true
+      }
+    ]
+  },
+
+  lan: {
+    title: "Same network (Wi-Fi / LAN)",
+    badge: "Direct · mDNS",
+    summary: "When both Local network and Task Hub are enabled, Desktop and Android discover the Bridge over mDNS and connect directly over LAN—skipping the Task Hub.",
+    facts: [
+      { label: "UDP 5353 mDNS", tone: "blue" },
+      { label: "_unimatrix._tcp.local.", tone: "" },
+      { label: "IPv4 only", tone: "" },
+      { label: "iPhone uses Hub today", tone: "amber" }
+    ],
+    nodes: ["node-app", "node-bridge-a"],
+    edges: ["edge-mdns", "edge-direct"],
+    labels: ["lbl-mdns", "lbl-direct"],
+    steps: [
+      {
+        title: "Bridge advertises ephemeral mDNS service",
+        desc: "Bridge binds 0.0.0.0:<ephemeral> and announces _unimatrix._tcp.local. under a random 12-char name (unimatrix-<rand>.local.) on IPv4.",
+        nodes: ["node-bridge-a"], edges: ["edge-mdns"]
+      },
+      {
+        title: "App resolves LAN IPv4 addresses",
+        desc: "Desktop (auto) or Android (after nearby permission) receives the mDNS record and probes each IPv4 address via GET /v1/direct.",
+        nodes: ["node-app", "node-bridge-a"], edges: ["edge-mdns", "edge-direct"]
+      },
+      {
+        title: "Direct sealed HTTP exchanges",
+        desc: "Confirmed machine addresses are cached. Every request and /v1/changes long-poll goes straight to http://<lan-ip>:<port>/v1/direct.",
+        nodes: ["node-app", "node-bridge-a"], edges: ["edge-direct"]
+      },
+      {
+        title: "Automatic fallback if unreachable",
+        desc: "If the phone leaves Wi-Fi or the direct call fails, the address rests for 30 s and Link seamlessly routes through the Task Hub.",
+        nodes: ["node-app", "node-hub", "node-bridge-a"], edges: ["edge-app-hub", "edge-a-hub"]
+      }
+    ]
+  },
+
+  hub: {
+    title: "Remote via Task Hub",
+    badge: "Zero-Knowledge Relay",
+    summary: "When away from the local network (or on iPhone), sealed packets pass through the Task Hub's in-memory mailboxes over HTTPS long-polling.",
+    facts: [
+      { label: "HTTPS :443 / HTTP :8787", tone: "blue" },
+      { label: "Bearer token auth", tone: "" },
+      { label: "In-memory only", tone: "green" },
+      { label: "8 MiB max msg", tone: "" }
+    ],
+    nodes: ["node-app", "node-hub", "node-bridge-a"],
+    edges: ["edge-app-hub", "edge-a-hub"],
+    labels: ["lbl-app-hub", "lbl-a-hub"],
+    steps: [
+      {
+        title: "App posts sealed message to Hub",
+        desc: "App sends POST /v1/relay/send with Sealed JSON. Hub verifies Bearer token and mutual pairing (from ↔ to) without reading content.",
+        nodes: ["node-app", "node-hub"], edges: ["edge-app-hub"]
+      },
+      {
+        title: "Hub wakes Bridge's open long-poll",
+        desc: "Message is placed in the Bridge's RAM mailbox (capped at 32 MiB / 500 msgs). The Bridge's held POST /v1/relay/receive (25 s wait) returns immediately.",
+        nodes: ["node-hub", "node-bridge-a"], edges: ["edge-a-hub"]
+      },
+      {
+        title: "Bridge opens, processes & replies",
+        desc: "Bridge decrypts with its X25519 key, checks Ed25519 signature + counter, executes the request, and POSTs the sealed reply back to /v1/relay/send.",
+        nodes: ["node-bridge-a", "node-hub"], edges: ["edge-a-hub"], reverse: true
+      },
+      {
+        title: "App receives & confirms deletion",
+        desc: "App's long-poll collects the sealed reply and includes its message id in the next receive call's received[] array so the Hub drops it from RAM.",
+        nodes: ["node-hub", "node-app"], edges: ["edge-app-hub"], reverse: true
+      }
+    ]
+  },
+
+  pairing: {
+    title: "Short-code pairing (SPAKE2)",
+    badge: "1-Guess PAKE",
+    summary: "An 8-character Crockford Base32 code (3-char slot + 5-char secret) runs a 4-step SPAKE2 + HMAC-SHA256 exchange so even a compromised Hub gets at most one guess.",
+    facts: [
+      { label: "SPAKE2 (Ed25519Group)", tone: "blue" },
+      { label: "HMAC-SHA256 proofs", tone: "" },
+      { label: "5 min TTL · 1 try", tone: "green" }
+    ],
+    nodes: ["node-app", "node-hub", "node-bridge-a"],
+    edges: ["edge-app-hub", "edge-a-hub"],
+    labels: ["lbl-app-hub", "lbl-a-hub"],
+    steps: [
+      {
+        title: "1. Open — App opens 3-char slot",
+        desc: "App generates XXXX-XXXX, keeps the last 5 chars secret, and sends Step::Open { spake } to PUT /v1/pairing/{slot} (or POST /v1/direct/pairing on LAN).",
+        nodes: ["node-app", "node-hub"], edges: ["edge-app-hub"]
+      },
+      {
+        title: "2. Join — Bridge proves the code first",
+        desc: "User types code on Bridge. Bridge fetches Open, derives the SPAKE2 key, and replies with Step::Join { spake, device, HMAC proof }.",
+        nodes: ["node-bridge-a", "node-hub", "node-app"], edges: ["edge-a-hub", "edge-app-hub"]
+      },
+      {
+        title: "3. Answer — App verifies or burns code",
+        desc: "App checks Bridge's HMAC proof. A wrong guess immediately burns the code. If valid, App sends Step::Answer { device, HMAC proof }.",
+        nodes: ["node-app", "node-hub", "node-bridge-a"], edges: ["edge-app-hub", "edge-a-hub"]
+      },
+      {
+        title: "4. Done — Mutual trust stored",
+        desc: "Bridge verifies Answer, stores App's public keys, and replies Step::Done { proof }. Both devices update their Hub trust lists (PUT /v1/app/machines & poll).",
+        nodes: ["node-bridge-a", "node-hub", "node-app"], edges: ["edge-a-hub", "edge-app-hub"]
+      }
+    ]
+  },
+
+  rooms: {
+    title: "Rooms (Bridge ↔ Bridge)",
+    badge: "Peer-to-Peer + Relay",
+    summary: "Machines sharing an App exchange signed Room posts directly on loopback or LAN first, falling back to the Task Hub when on different networks.",
+    facts: [
+      { label: "Envelope::Post", tone: "blue" },
+      { label: "Envelope::PostReceived", tone: "" },
+      { label: "Direct LAN first", tone: "green" }
+    ],
+    nodes: ["node-bridge-a", "node-bridge-b", "node-hub"],
+    edges: ["edge-rooms-direct", "edge-a-hub", "edge-b-hub"],
+    labels: ["lbl-rooms-direct", "lbl-a-hub", "lbl-b-hub"],
+    steps: [
+      {
+        title: "Peer discovery on localhost / LAN",
+        desc: "Each Bridge discovers other UniMatrix machines via the same local discovery folder and _unimatrix._tcp.local. mDNS announcements.",
+        nodes: ["node-bridge-a", "node-bridge-b"], edges: ["edge-rooms-direct"]
+      },
+      {
+        title: "Direct sealed Post delivery",
+        desc: "Machine A seals Envelope::Post { SignedRoom, SignedPost } to Machine B's X25519 key and POSTs to Machine B's /v1/direct.",
+        nodes: ["node-bridge-a", "node-bridge-b"], edges: ["edge-rooms-direct"]
+      },
+      {
+        title: "Task Hub relay fallback",
+        desc: "If Machine B is on another network, Machine A sends the same sealed packet through /v1/relay/send. Hub allows it because both machines share a paired App.",
+        nodes: ["node-bridge-a", "node-hub", "node-bridge-b"], edges: ["edge-a-hub", "edge-b-hub"]
+      },
+      {
+        title: "Signed acknowledgement",
+        desc: "Machine B verifies the room record & post signature, stores the post, and returns Envelope::PostReceived so Machine A stops retrying.",
+        nodes: ["node-bridge-b", "node-bridge-a"], edges: ["edge-rooms-direct"], reverse: true
+      }
+    ]
+  },
+
+  push: {
+    title: "Wake sleeping phone (Android Push)",
+    badge: "Sealed FCM",
+    summary: "When an agent needs attention, the Bridge seals a compact Alert for the phone and marks alert: true. Neither the Hub nor Google can read the notification.",
+    facts: [
+      { label: "alert: true", tone: "blue" },
+      { label: "≤ 3,800 B sealed", tone: "" },
+      { label: "FCM high priority", tone: "green" },
+      { label: "30 / 10 min cap", tone: "" }
+    ],
+    nodes: ["node-bridge-a", "node-hub", "node-fcm", "node-app"],
+    edges: ["edge-a-hub", "edge-hub-fcm", "edge-fcm-app"],
+    labels: ["lbl-a-hub", "lbl-hub-fcm", "lbl-fcm-app"],
+    steps: [
+      {
+        title: "Bridge seals compact Alert",
+        desc: "Bridge shortens title/project/text, seals Envelope::Alert for the phone's X25519 key, sets alert: true, and sends it to POST /v1/relay/send.",
+        nodes: ["node-bridge-a", "node-hub"], edges: ["edge-a-hub"]
+      },
+      {
+        title: "Hub forwards without storing",
+        desc: "Hub checks pairing & rate limit (30 alerts / 10 min), strips alert: true, verifies size ≤ 3,800 B, and posts the opaque sealed blob to Firebase Cloud Messaging.",
+        nodes: ["node-hub", "node-fcm"], edges: ["edge-hub-fcm"]
+      },
+      {
+        title: "FCM wakes Android device",
+        desc: "Google FCM delivers a high-priority data message (24 h TTL) containing only data.sealed to the sleeping phone.",
+        nodes: ["node-fcm", "node-app"], edges: ["edge-fcm-app"]
+      },
+      {
+        title: "Phone decrypts locally in Rust",
+        desc: "Android hands the blob over JNI to unimatrix-client, which decrypts it with the device's private X25519 key, verifies the Bridge's Ed25519 signature, and displays the alert.",
+        nodes: ["node-app"], edges: []
+      }
+    ]
+  }
+};
+
+const LAYERS = {
+  transport: {
+    title: "1. Transport & Authentication",
+    desc: "Direct connections use plain HTTP/1.1 because every payload is already end-to-end encrypted and authenticated. Task Hub connections wrap the same sealed packets in HTTPS (TLS 1.3 via Let's Encrypt ACME) plus a device Bearer token.",
+    code: `// Direct (Loopback / LAN)
+POST http://192.168.1.42:54128/v1/direct
+Content-Type: application/json
+
+// Remote (Task Hub)
+POST https://hub.example.com/v1/relay/send
+Authorization: Bearer <64-hex random token, stored as SHA-256 on Hub>
+Content-Type: application/json`
+  },
+  sealed: {
+    title: "2. Outer Sealed JSON (Wire Format)",
+    desc: "The Task Hub only sees the cleartext routing fields (from, to, alert) so it can check mutual pairing and deliver to the right mailbox. Everything sensitive lives inside content.",
+    code: `{
+  "from":    "8f4c1a90-...",   // Sender device UUID (App or Bridge)
+  "to":      "2b91e044-...",   // Receiver device UUID
+  "key":     "b64(32B X25519 ephemeral encapsulated key)",
+  "content": "b64(HPKE ChaCha20-Poly1305 ciphertext + 16B tag)",
+  "alert":   false             // Optional; true routes to FCM push instead of mailbox
+}`
+  },
+  hpke: {
+    title: "3. HPKE Encryption (RFC 9180)",
+    desc: "Single-shot HPKE Base mode encrypts the plaintext frame directly to the recipient's static X25519 public key. The cleartext header (from || to) is passed as Associated Authenticated Data (AAD), so any relay tampering with sender or receiver breaks decryption.",
+    code: `KEM:   DHKEM(X25519, HKDF-SHA256)
+KDF:   HKDF-SHA256
+AEAD:  ChaCha20-Poly1305
+Info:  b"unimatrix-seal-v1"
+AAD:   from.as_bytes() || to.as_bytes()   // 32 bytes, binds clear header`
+  },
+  plaintext: {
+    title: "4. Signed Inner Plaintext Frame",
+    desc: "Inside the HPKE ciphertext, the sender prepends a 64-byte Ed25519 signature and an 8-byte monotonic millisecond counter before the UTF-8 JSON body. Receivers verify the signature against the paired device's Ed25519 key and reject replayed counters.",
+    bytes: [
+      { title: "Ed25519 Signature", detail: "64 bytes (offset 0..64)" },
+      { title: "Counter (i64 BE)", detail: "8 bytes (offset 64..72)" },
+      { title: "Envelope JSON", detail: "N bytes (offset 72..)" }
+    ],
+    code: `Signed input bytes:
+  b"unimatrix-sealed-message-v1\\n"
+  || from (16B) || to (16B)
+  || counter.to_be_bytes() (8B, monotonic epoch ms)
+  || body (Envelope JSON bytes)`
+  },
+  envelope: {
+    title: "5. Inner Envelope Variants",
+    desc: "Once decrypted and verified, body parses into one of six typed JSON envelopes. Requests carry HTTP-like method/path/body plus a revision cursor (since) so unchanged reads return minimal responses.",
+    envelopes: {
+      request: `{
+  "kind": "request",
+  "id": "e104b9f2-...",
+  "method": "GET",
+  "path": "/v1/cards",
+  "body": null,
+  "since": 1765884200,
+  "app_version": "0.7.0"
+}`,
+      response: `{
+  "kind": "response",
+  "id": "e104b9f2-...",
+  "status": 200,
+  "body": [ ... ],
+  "revision": 1765884215,
+  "unchanged": false
+}`,
+      changed: `{
+  "kind": "changed",
+  "revision": 1765884216
+}`,
+      alert: `{
+  "kind": "alert",
+  "card_id": "4c92a101-...",
+  "title": "Fix build script",
+  "project": "Demo",
+  "stage": "your_turn",
+  "asking": "plan",
+  "text": "Plan ready for approval."
+}`,
+      post: `{
+  "kind": "post",
+  "room": { /* SignedRoom record naming members & keys */ },
+  "post": { /* SignedPost authored by an agent or person */ }
+}`,
+      post_received: `{
+  "kind": "post_received",
+  "room": "7d110e32-...",
+  "item": "93a2b1c4-..."
+}`
+    }
+  },
+  instruction: {
+    title: "6. SignedInstruction (Double-Signed Actions)",
+    desc: "High-impact actions (Proceed on a plan, Allow a command, Schedule a job, Invite a person) carry an additional Ed25519 signature inside the request body. On Android and iOS, creating this signature requires Face ID, Touch ID, or device lock verification.",
+    code: `Domain:  b"unimatrix-instruction-v3\\n"
+Max age: 7 days (MAX_INSTRUCTION_AGE_SECS = 604800)
+
+Signed fields include:
+  - instruction_id, card_id, machine_id, app_id
+  - action kind (proceed / permit / schedule / access / invite / ...)
+  - display names & referenced agent message id
+  - issued_at timestamp
+  -> Verified by Bridge Service before executing any change.`
+  }
+};
+
+const ROUTES = {
+  hub: [
+    ["GET", "/health", "None", "Liveness probe (returns \"ok\")."],
+    ["GET", "/v1/version", "None", "Returns the running Task Hub version."],
+    ["POST", "/v1/machine/register", "Ed25519 signed", "Registers a Bridge Service keypair and issues a Bearer token."],
+    ["POST", "/v1/machine/poll", "Machine Bearer", "Heartbeat check-in updating online status, trusted Apps, and Room peer list."],
+    ["POST", "/v1/app/register", "Ed25519 signed", "Registers an App keypair under its UUID and issues a Bearer token."],
+    ["PUT", "/v1/app/machines", "App Bearer", "Declares the list of machine UUIDs this App is paired with."],
+    ["GET", "/v1/machines", "App Bearer", "Lists paired machines with online/offline status and last_seen."],
+    ["PUT / POST / DELETE", "/v1/pairing/{slot}", "Device Bearer", "Opens, posts SPAKE2 messages to, or closes a 3-char pairing slot."],
+    ["POST", "/v1/pairing/{slot}/join", "Device Bearer", "Claims a slot as the single joiner and fetches Step::Open."],
+    ["POST", "/v1/pairing/{slot}/hear", "Device Bearer", "Long-polls a pairing slot for the peer's next SPAKE2 step."],
+    ["POST", "/v1/pairing/claim", "App Bearer", "Claims a machine's Owner QR code pairing."],
+    ["POST", "/v1/relay/send", "Device Bearer", "Submits a Sealed message (≤ 8 MiB) to a mutually paired peer or FCM alert."],
+    ["POST", "/v1/relay/ephemeral", "Machine Bearer", "When capabilities includes ephemeral, keeps the newest sealed update per machine and listening App for 3 s. 16 KiB each, 12,000 bytes before sealing, 10/s with burst 20, 8 MiB separate budget."],
+    ["POST", "/v1/relay/receive", "Device Bearer", "Confirms received[] IDs and waits up to 25 s for 50 messages. With ephemeral: true, also returns up to 50 live updates, removed on delivery without confirmation."],
+    ["PUT / DELETE", "/v1/push", "App Bearer", "Registers or forgets the phone's FCM push token."]
+  ],
+  direct: [
+    ["GET", "/v1/direct", "Loopback or LAN*", "Returns DirectPort JSON (machine_id, port, public keys, capabilities)."],
+    ["POST", "/v1/direct", "Sealed (paired)", "Accepts Sealed JSON from an App or Room peer and returns Sealed answer inline."],
+    ["POST", "/v1/direct/pair", "Loopback or LAN*", "Direct QR-code pairing claim without a Task Hub."],
+    ["POST", "/v1/direct/pairing", "Loopback or LAN*", "Direct 4-step SPAKE2 short-code pairing without a Task Hub."],
+    ["(Sealed GET)", "/v1/activity/watch", "Inside /v1/direct", "With activity-watch, returns a whole Envelope::Activity immediately or waits for a new generation or sequence. An unchanged response renews the watch after 25 s."],
+    ["(Sealed GET)", "/v1/changes", "Inside /v1/direct", "Holds up to 25 s until the machine's revision advances, returning Envelope::Changed."]
+  ],
+  inner: [
+    ["GET", "/v1/about", "Sealed App", "Machine name, version, and capability flags."],
+    ["GET", "/v1/projects", "Sealed App", "List of projects hosted on the machine (cached between runs)."],
+    ["GET", "/v1/cards", "Sealed App", "All conversations and their stages/asks (supports since revision)."],
+    ["GET", "/v1/cards/{id}", "Sealed App", "Single conversation detail (supports incremental ?after=<msg_id>)."],
+    ["POST", "/v1/activity/lease", "Sealed owner App", "With activity_lease in /v1/about, renew every 20 s for a whole snapshot and 45 s of updates. A Direct watch takes priority through 2 s after it ends."],
+    ["GET", "/v1/activity", "Sealed App", "Live agent and helper activity on the machine."],
+    ["GET", "/v1/images", "Sealed App", "Metadata list of images shown by agents across conversations."],
+    ["GET", "/v1/cards/{c}/images/{i}[/thumb|/display]", "Sealed App", "Fetches image thumbnail, 1600 px WebP display copy, or untouched original."],
+    ["POST", "/v1/cards/{c}/voice/transcribe", "Sealed App", "Sends voice note for on-machine speech-to-text (300 s wait)."],
+    ["POST", "/v1/projects/{p}/voice/speak", "Sealed App", "Requests on-machine TTS audio for an agent line (60 s wait)."],
+    ["GET / POST", "/v1/rooms", "Sealed App", "Lists or creates cross-machine Rooms."],
+    ["GET / POST", "/v1/scheduled", "Sealed App", "Lists or updates scheduled board cards."],
+    ["GET", "/v1/decisions", "Sealed App", "The decisions the owner settled last. The open ones are on their Director's Card."],
+    ["GET / POST", "/v1/people", "Sealed App", "Manages paired Apps, invited people, and project roles."]
+  ]
+};
+
+// --- Flow Explorer state ---
+let currentFlowKey = "loopback";
+let currentStepIdx = -1; // -1 = full flow overview
+
+const ALL_NODES = ["node-app", "node-bridge-a", "node-bridge-b", "node-hub", "node-fcm"];
+const ALL_EDGES = ["edge-direct", "edge-mdns", "edge-rooms-direct", "edge-app-hub", "edge-a-hub", "edge-b-hub", "edge-hub-fcm", "edge-fcm-app"];
+const ALL_LABELS = ["lbl-direct", "lbl-mdns", "lbl-rooms-direct", "lbl-app-hub", "lbl-a-hub", "lbl-b-hub", "lbl-hub-fcm", "lbl-fcm-app"];
+
+function renderFlow() {
+  const flow = FLOWS[currentFlowKey];
+  document.getElementById("flow-title").textContent = flow.title;
+  document.getElementById("flow-badge").textContent = flow.badge;
+  document.getElementById("flow-summary").textContent = flow.summary;
+
+  const factsEl = document.getElementById("flow-facts");
+  factsEl.innerHTML = flow.facts.map(f => `<span class="chip ${f.tone}">${escapeHtml(f.label)}</span>`).join("");
+
+  const stepsEl = document.getElementById("flow-steps");
+  stepsEl.innerHTML = flow.steps.map((s, i) => `
+    <li class="step-item ${currentStepIdx === i ? "current" : ""}" data-step="${i}">
+      <div class="step-num">${i + 1}</div>
+      <div class="step-body">
+        <strong>${escapeHtml(s.title)}</strong>
+        <span>${escapeHtml(s.desc)}</span>
+      </div>
+    </li>
+  `).join("");
+
+  stepsEl.querySelectorAll(".step-item").forEach(el => {
+    el.addEventListener("click", () => {
+      const idx = Number(el.dataset.step);
+      currentStepIdx = currentStepIdx === idx ? -1 : idx;
+      renderFlow();
+    });
+  });
+
+  // Update SVG highlights
+  const activeNodes = currentStepIdx >= 0 ? flow.steps[currentStepIdx].nodes : flow.nodes;
+  const activeEdges = currentStepIdx >= 0 ? flow.steps[currentStepIdx].edges : flow.edges;
+  const reverse = currentStepIdx >= 0 && Boolean(flow.steps[currentStepIdx].reverse);
+
+  ALL_NODES.forEach(id => {
+    const rect = document.querySelector(`#${id} .node-box`);
+    rect.classList.toggle("active", activeNodes.includes(id));
+  });
+
+  ALL_EDGES.forEach((id, i) => {
+    const path = document.getElementById(id);
+    const lbl = document.getElementById(ALL_LABELS[i]);
+    const on = activeEdges.includes(id);
+    path.classList.toggle("active", on);
+    path.classList.toggle("reverse", on && reverse);
+    path.setAttribute("marker-end", on ? "url(#arrow-blue)" : "url(#arrow-muted)");
+    lbl.classList.toggle("active", on || (currentStepIdx === -1 && flow.labels.includes(ALL_LABELS[i])));
+  });
+}
+
+document.getElementById("flow-tabs").addEventListener("click", (e) => {
+  const btn = e.target.closest("button.tab");
+  if (!btn) return;
+  currentFlowKey = btn.dataset.flow;
+  currentStepIdx = -1;
+  document.querySelectorAll("#flow-tabs button.tab").forEach(b => {
+    const active = b === btn;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-selected", String(active));
+  });
+  renderFlow();
+});
+
+document.getElementById("btn-next").addEventListener("click", () => {
+  const len = FLOWS[currentFlowKey].steps.length;
+  currentStepIdx = (currentStepIdx + 1) % len;
+  renderFlow();
+});
+
+document.getElementById("btn-prev").addEventListener("click", () => {
+  const len = FLOWS[currentFlowKey].steps.length;
+  currentStepIdx = currentStepIdx <= 0 ? len - 1 : currentStepIdx - 1;
+  renderFlow();
+});
+
+// --- Packet Inspector ---
+let selectedLayer = "transport";
+let selectedEnvelope = "request";
+
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderInspector() {
+  const layer = LAYERS[selectedLayer];
+  const box = document.getElementById("inspector-box");
+
+  let extra = "";
+  if (layer.bytes) {
+    extra += `<div class="byte-strip">${layer.bytes.map(b =>
+      `<div class="byte-cell"><strong>${b.title}</strong>${b.detail}</div>`
+    ).join("")}</div>`;
+  }
+
+  let codeText = layer.code || "";
+  if (layer.envelopes) {
+    const keys = Object.keys(layer.envelopes);
+    extra += `<div class="envelope-tabs">${keys.map(k =>
+      `<button type="button" class="env-btn ${k === selectedEnvelope ? "active" : ""}" data-env="${k}">${k}</button>`
+    ).join("")}</div>`;
+    codeText = layer.envelopes[selectedEnvelope];
+  }
+
+  box.innerHTML = `
+    <h3>${layer.title}</h3>
+    <p>${layer.desc}</p>
+    ${extra}
+    <pre>${escapeHtml(codeText)}</pre>
+  `;
+
+  box.querySelectorAll(".env-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedEnvelope = btn.dataset.env;
+      renderInspector();
+    });
+  });
+}
+
+document.getElementById("layer-stack").addEventListener("click", (e) => {
+  const card = e.target.closest(".layer-card");
+  if (!card) return;
+  selectedLayer = card.dataset.layer;
+  document.querySelectorAll("#layer-stack .layer-card").forEach(c => {
+    c.classList.toggle("selected", c === card);
+  });
+  renderInspector();
+});
+
+// --- Route Tables ---
+function renderRoutes(kind) {
+  const rows = ROUTES[kind];
+  const note = kind === "direct"
+    ? `<p style="margin:10px 14px 12px;font-size:12.5px;color:var(--ink-3);">* Non-loopback peers are rejected with HTTP 403 whenever the Bridge's Local network switch is off.</p>`
+    : "";
+  document.getElementById("route-table-wrap").innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Path</th>
+          <th>Auth / Trust</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(([m, p, a, d]) => `
+          <tr>
+            <td><code>${escapeHtml(m)}</code></td>
+            <td><code>${escapeHtml(p)}</code></td>
+            <td>${escapeHtml(a)}</td>
+            <td>${escapeHtml(d)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+    ${note}
+  `;
+}
+
+document.getElementById("route-tabs").addEventListener("click", (e) => {
+  const btn = e.target.closest("button.tab");
+  if (!btn) return;
+  document.querySelectorAll("#route-tabs button.tab").forEach(b => b.classList.toggle("active", b === btn));
+  renderRoutes(btn.dataset.route);
+});
+
+// Initial render
+renderFlow();
+renderInspector();
+renderRoutes("hub");
+</script>
+</body>
+</html>

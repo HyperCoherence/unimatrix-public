@@ -1,0 +1,8 @@
+.secrets
+target
+docs
+app
+bridge
+**/node_modules
+# The speech engine's source, which the Task Hub's image does not build.
+crates/speech/parakeet.cpp

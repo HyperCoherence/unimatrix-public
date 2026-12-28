@@ -1,0 +1,55 @@
+[package]
+name = "unimatrix-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Phones load the App as a library; the desktop program in main.rs calls the same `run`.
+[lib]
+name = "unimatrix_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+tauri = { version = "2", features = ["custom-protocol"] }
+unimatrix-client = { workspace = true }
+unimatrix-protocol = { workspace = true }
+tokio = { workspace = true }
+uuid = { workspace = true }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+# What reaches a phone shows as a desktop notification while the window is not in front.
+tauri-plugin-notification = "2"
+tauri-plugin-single-instance = "2"
+# The window opens where and as large as it was left. A phone's window is the screen.
+tauri-plugin-window-state = "2"
+# Whether a newer version is out. A phone hears that from its store.
+unimatrix-updates = { workspace = true }
+
+# On a phone, pairing scans the QR code the Bridge Service shows, and every
+# signature needs the owner's fingerprint or face.
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+tauri-plugin-barcode-scanner = "2"
+tauri-plugin-biometric = "2"
+
+# The phone's push service hands over sealed alerts, which are opened in Rust.
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+
+# The microphone has to be switched on in WebKitGTK, the webview on Linux.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+webkit2gtk = "2.0"
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = "0.62"
+
+# Keeping an iPhone's screen on while you talk.
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2 = "0.6"
+objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "UIApplication", "UIResponder"] }

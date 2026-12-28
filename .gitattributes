@@ -1,0 +1,8 @@
+# Shell scripts and Dockerfiles run in sh and Docker, which a carriage return breaks.
+*.sh text eol=lf
+hub/packaging/debian/* text eol=lf
+Dockerfile text eol=lf
+# cmd misreads labels in a batch file without carriage returns.
+*.bat text eol=crlf
+# packaging/notices.py writes it the same on every computer, and packages carry it as it is.
+THIRD-PARTY-NOTICES.txt text eol=lf

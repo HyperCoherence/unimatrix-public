@@ -1,0 +1,40 @@
+[package]
+name = "unimatrix-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+data-encoding = "2"
+ed25519-dalek = { workspace = true }
+futures-util = "0.3"
+hex = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true }
+unimatrix-protocol = { workspace = true }
+unimatrix-speech-codec = { workspace = true }
+unimatrix-version = { workspace = true }
+uuid = { workspace = true }
+
+# Finding machines on the same network. An iPhone would need Apple's multicast
+# entitlement for it, so there a client reaches machines through the Task Hub.
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+mdns-sd = "0.21.7"
+
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+
+[target.'cfg(target_os = "ios")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+
+[dev-dependencies]
+axum = "0.8"
+image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+proptest = { version = "1", default-features = false, features = ["std"] }
+tempfile = "3"
+tokio = { workspace = true, features = ["test-util"] }
+unimatrix-bridge-core = { path = "../../bridge/core" }
+unimatrix-hub = { path = "../../hub" }

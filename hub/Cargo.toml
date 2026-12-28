@@ -1,0 +1,51 @@
+[package]
+name = "unimatrix-hub"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+axum = "0.8"
+axum-server = "0.8"
+data-encoding = "2"
+hex = { workspace = true }
+hyper-util = { version = "0.1", default-features = false, features = ["tokio"] }
+rand = { workspace = true }
+# Waking phones: signing in to Firebase, and sending to it.
+reqwest = { workspace = true }
+ring = "0.17"
+rusqlite = { workspace = true }
+rustls-acme = { version = "0.15", default-features = false, features = ["axum", "ring", "tokio", "webpki-roots"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true }
+tokio-stream = "0.1"
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+unimatrix-protocol = { workspace = true }
+unimatrix-version = { workspace = true }
+uuid = { workspace = true }
+
+[target."cfg(windows)".dependencies]
+windows-service = "0.8"
+
+# The Linux package, which the release workflow builds with cargo-deb. It runs
+# the hub as the systemd service unimatrix-hub, set up in /etc/unimatrix-hub/hub.env.
+[package.metadata.deb]
+name = "unimatrix-hub"
+maintainer = "Octagon Interactive"
+copyright = "Octagon Interactive"
+extended-description = "The Task Hub passes sealed messages between UniMatrix Apps and machines."
+section = "net"
+depends = "$auto, adduser"
+assets = [
+    ["target/release/unimatrix-hub", "usr/bin/", "755"],
+    ["packaging/hub.env", "etc/unimatrix-hub/hub.env", "640"],
+    ["../LICENSE.md", "usr/share/doc/unimatrix-hub/", "644"],
+    ["../THIRD-PARTY-NOTICES.txt", "usr/share/doc/unimatrix-hub/", "644"],
+]
+conf-files = ["/etc/unimatrix-hub/hub.env"]
+maintainer-scripts = "packaging/debian/"
+systemd-units = { unit-name = "unimatrix-hub", enable = true, start = true }

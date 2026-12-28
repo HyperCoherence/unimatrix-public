@@ -1,0 +1,32 @@
+{
+  "productName": "unimatrix",
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "rpm", "appimage"],
+    "category": "Productivity",
+    "shortDescription": "UniMatrix App",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"],
+    "linux": {
+      "deb": {
+        "desktopTemplate": "linux/unimatrix.desktop",
+        "files": {
+          "/usr/share/doc/unimatrix/LICENSE.md": "../../LICENSE.md",
+          "/usr/share/doc/unimatrix/THIRD-PARTY-NOTICES.txt": "../../THIRD-PARTY-NOTICES.txt"
+        }
+      },
+      "rpm": {
+        "desktopTemplate": "linux/unimatrix.desktop",
+        "files": {
+          "/usr/share/doc/unimatrix/LICENSE.md": "../../LICENSE.md",
+          "/usr/share/doc/unimatrix/THIRD-PARTY-NOTICES.txt": "../../THIRD-PARTY-NOTICES.txt"
+        }
+      },
+      "appimage": {
+        "files": {
+          "/usr/share/doc/unimatrix/LICENSE.md": "../../LICENSE.md",
+          "/usr/share/doc/unimatrix/THIRD-PARTY-NOTICES.txt": "../../THIRD-PARTY-NOTICES.txt"
+        }
+      }
+    }
+  }
+}

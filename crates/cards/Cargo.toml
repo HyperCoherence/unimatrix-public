@@ -1,0 +1,22 @@
+[package]
+name = "unimatrix-cards"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+axum = "0.8"
+# Times of day in the user's zone, across daylight saving. The zone database is built in, so a server
+# without one, and Windows, read zones the same way.
+jiff = { version = "0.2", features = ["tzdb-bundle-always"] }
+rusqlite = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tower = { version = "0.5", features = ["util"] }
+tracing = { workspace = true }
+unimatrix-protocol = { workspace = true }
+uuid = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true }

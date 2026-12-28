@@ -1,0 +1,30 @@
+[Unit]
+Description=UniMatrix Task Hub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/unimatrix-hub
+Environment=HUB_DB=/var/lib/unimatrix-hub/hub.db
+EnvironmentFile=/etc/unimatrix-hub/hub.env
+User=unimatrix-hub
+Group=unimatrix-hub
+StateDirectory=unimatrix-hub
+# The database and the certificates are the Task Hub's own, not for every account here.
+StateDirectoryMode=0700
+UMask=0077
+WorkingDirectory=/var/lib/unimatrix-hub
+# Port 443, without running as root.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+# Every connected machine and every open App holds one connection open.
+LimitNOFILE=262144
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

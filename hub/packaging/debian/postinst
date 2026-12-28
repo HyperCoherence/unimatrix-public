@@ -1,0 +1,16 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    if ! getent passwd unimatrix-hub >/dev/null; then
+        adduser --system --group --home /var/lib/unimatrix-hub --no-create-home --quiet unimatrix-hub
+    fi
+    # The settings may name files only the hub should read, such as Firebase's.
+    chown root:unimatrix-hub /etc/unimatrix-hub /etc/unimatrix-hub/hub.env
+    chmod 750 /etc/unimatrix-hub
+    chmod 640 /etc/unimatrix-hub/hub.env
+    # An earlier version left its data readable by every account here.
+    if [ -d /var/lib/unimatrix-hub ]; then
+        chmod go-rwx /var/lib/unimatrix-hub
+    fi
+fi
+#DEBHELPER#

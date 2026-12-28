@@ -1,0 +1,40 @@
+{
+  "productName": "unimatrix-bridge",
+  "bundle": {
+    "active": true,
+    "targets": ["deb", "rpm", "appimage"],
+    "category": "Utility",
+    "shortDescription": "UniMatrix Bridge Service",
+    "icon": ["icons/32x32.png", "icons/64x64.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.png"],
+    "linux": {
+      "deb": {
+        "desktopTemplate": "linux/unimatrix-bridge.desktop",
+        "conflicts": ["unimatrix-bridge-server"],
+        "files": {
+          "/usr/bin/unimatrix-speech": "../../target/release/unimatrix-speech",
+          "/usr/bin/unimatrix-voice": "../../target/release/unimatrix-voice",
+          "/usr/share/doc/unimatrix-bridge/LICENSE.md": "../../LICENSE.md",
+          "/usr/share/doc/unimatrix-bridge/THIRD-PARTY-NOTICES.txt": "../../THIRD-PARTY-NOTICES.txt"
+        }
+      },
+      "rpm": {
+        "desktopTemplate": "linux/unimatrix-bridge.desktop",
+        "conflicts": ["unimatrix-bridge-server"],
+        "files": {
+          "/usr/bin/unimatrix-speech": "../../target/release/unimatrix-speech",
+          "/usr/bin/unimatrix-voice": "../../target/release/unimatrix-voice",
+          "/usr/share/doc/unimatrix-bridge/LICENSE.md": "../../LICENSE.md",
+          "/usr/share/doc/unimatrix-bridge/THIRD-PARTY-NOTICES.txt": "../../THIRD-PARTY-NOTICES.txt"
+        }
+      },
+      "appimage": {
+        "files": {
+          "/usr/bin/unimatrix-speech": "../../target/release/unimatrix-speech",
+          "/usr/bin/unimatrix-voice": "../../target/release/unimatrix-voice",
+          "/usr/share/doc/unimatrix-bridge/LICENSE.md": "../../LICENSE.md",
+          "/usr/share/doc/unimatrix-bridge/THIRD-PARTY-NOTICES.txt": "../../THIRD-PARTY-NOTICES.txt"
+        }
+      }
+    }
+  }
+}

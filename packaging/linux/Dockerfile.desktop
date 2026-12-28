@@ -1,0 +1,12 @@
+# What packaging/build-local.sh builds the Linux desktop packages in: the App and the Bridge Service
+# with their windows, as .deb and .rpm. Ubuntu 22.04 with the libraries and the Tauri CLI
+# the Release workflow's Linux job uses, so the packages are the same.
+FROM ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake git curl ca-certificates pkg-config file \
+      libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev libfuse2 \
+    && rm -rf /var/lib/apt/lists/*
+RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+ENV PATH=/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RUN cargo install tauri-cli@2.12.4 --locked

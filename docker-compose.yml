@@ -1,0 +1,31 @@
+services:
+  task-hub:
+    build:
+      context: .
+      dockerfile: hub/Dockerfile
+      # The Task Hub's version, which the build cannot work out without Git:
+      # UNIMATRIX_VERSION=$(sh packaging/version.sh) UNIMATRIX_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build
+      args:
+        UNIMATRIX_VERSION: ${UNIMATRIX_VERSION:-}
+        UNIMATRIX_COMMIT: ${UNIMATRIX_COMMIT:-}
+    container_name: unimatrix-task-hub
+    restart: unless-stopped
+    ports:
+      # Only reachable from this computer until the Task Hub is hosted properly.
+      - "127.0.0.1:8787:8787"
+    environment:
+      # Behind a reverse proxy, set to Caddy's IP or the Docker bridge subnet
+      # (e.g. 172.16.0.0/12, never 0.0.0.0/0) so rate limits count each client separately.
+      HUB_TRUSTED_PROXIES: ${HUB_TRUSTED_PROXIES:-}
+    # The Task Hub is given no keys. The Voice Agent's keys live in the App.
+    volumes:
+      - task-hub-data:/data
+    # Every connected machine and every open App holds one connection open.
+    # Some hosts allow a program only 1,024 of them unless told otherwise.
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+
+volumes:
+  task-hub-data:

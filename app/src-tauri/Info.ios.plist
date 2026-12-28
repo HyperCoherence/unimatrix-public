@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged into the iPhone App's Info.plist by `cargo tauri ios build`. -->
+<plist version="1.0">
+<dict>
+	<key>NSCameraUsageDescription</key>
+	<string>UniMatrix uses the camera to scan the pairing code your Bridge Service shows, and to take a picture for your agents.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>UniMatrix uses the microphone while you talk to your agents.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>UniMatrix asks for Face ID before it sends work to your machines.</string>
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleDarkContent</string>
+	<key>UIUserInterfaceStyle</key>
+	<string>Light</string>
+	<!-- The owner's answer to Apple's export question (8 Dec 2026): only standard, exempt encryption. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+</dict>
+</plist>

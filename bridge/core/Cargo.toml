@@ -1,0 +1,54 @@
+[package]
+name = "unimatrix-bridge-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+data-encoding = "2"
+ed25519-dalek = { workspace = true }
+hex = { workspace = true }
+jiff = "0.2"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+reqwest = { workspace = true, features = ["stream"] }
+rusqlite = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+unimatrix-cards = { workspace = true }
+unimatrix-protocol = { workspace = true }
+unimatrix-speech-codec = { workspace = true }
+unimatrix-version = { workspace = true }
+uuid = { workspace = true }
+mdns-sd = "0.21.7"
+# Phonon 31M, which says agents' spoken lines for the Apps. "hf" reads its tokenizer.
+ptts = { version = "=0.7.1", features = ["hf"] }
+axum = "0.8.9"
+futures-util = "0.3"
+# The thumbnails and display copies of the images agents show, made by the rule in docs/image-delivery.md.
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+webp = { version = "0.3", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+win32job = "2"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_Threading"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
+# Paused time, so a test sees what waits half an hour happen at once.
+tokio = { workspace = true, features = ["test-util"] }
+# The end-to-end test runs a real Task Hub in the same process.
+unimatrix-hub = { path = "../../hub" }
+# The room_machine example writes its log.
+tracing-subscriber = { workspace = true }
+# The image_bakeoff example: the other candidate encoders, and SSIMULACRA2 to score them.
+jpeg-encoder = "0.6"
+jpeg-decoder = { version = "0.3", default-features = false }
+oxipng = { version = "9", default-features = false }
+ssimulacra2 = "0.5"

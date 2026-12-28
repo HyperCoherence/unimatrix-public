@@ -1,0 +1,48 @@
+[package]
+name = "unimatrix-bridge-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "The UniMatrix Bridge Service without a window, for a Linux server."
+
+[dependencies]
+anyhow = { workspace = true }
+qrcode = { version = "0.14", default-features = false }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+unimatrix-bridge-core = { path = "../core" }
+unimatrix-protocol = { workspace = true }
+unimatrix-version = { workspace = true }
+uuid = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+ed25519-dalek = { workspace = true }
+reqwest = { workspace = true }
+tempfile = "3"
+# Pairing is tested against a real Task Hub in the same process.
+unimatrix-hub = { path = "../../hub" }
+
+[package.metadata.deb]
+name = "unimatrix-bridge-server"
+maintainer = "Octagon Interactive"
+copyright = "Octagon Interactive"
+extended-description = "The UniMatrix Bridge Service without a window: it keeps Claude Code or Codex running for each conversation, set up with commands, for a server without a screen."
+section = "net"
+depends = "$auto"
+# Both Bridge Service packages install unimatrix-speech and keep the same data folder, which is one machine.
+conflicts = "unimatrix-bridge"
+assets = [
+    ["target/release/unimatrix-bridge-server", "usr/bin/", "755"],
+    ["target/release/unimatrix-speech", "usr/bin/", "755"],
+    ["target/release/unimatrix-voice", "usr/bin/", "755"],
+    ["packaging/unimatrix-bridge-server.service", "usr/lib/systemd/user/", "644"],
+    ["../../docs/install-bridge-server.md", "usr/share/doc/unimatrix-bridge-server/", "644"],
+    ["../../LICENSE.md", "usr/share/doc/unimatrix-bridge-server/", "644"],
+    ["../../THIRD-PARTY-NOTICES.txt", "usr/share/doc/unimatrix-bridge-server/", "644"],
+]

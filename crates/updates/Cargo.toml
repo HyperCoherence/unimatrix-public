@@ -1,0 +1,25 @@
+[package]
+name = "unimatrix-updates"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ed25519-dalek = { workspace = true }
+hex = { workspace = true }
+reqwest = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+unimatrix-version = { workspace = true }
+
+# Holding the installer while it is checked, and opening it, for which Windows asks for permission.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_Registry", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+tempfile = "3"
+# Paused time, so a test sees what waits four hours happen at once.
+tokio = { workspace = true, features = ["test-util"] }

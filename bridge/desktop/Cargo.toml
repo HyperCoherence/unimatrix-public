@@ -1,0 +1,29 @@
+[package]
+name = "unimatrix-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+tauri = { version = "2", features = ["tray-icon", "custom-protocol"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+# Says once that a newer version is out, while the window is in the tray.
+tauri-plugin-notification = "2"
+tauri-plugin-single-instance = "2"
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+unimatrix-bridge-core = { path = "../core" }
+unimatrix-protocol = { workspace = true }
+unimatrix-updates = { workspace = true }
+unimatrix-version = { workspace = true }
+uuid = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_UI_WindowsAndMessaging"] }

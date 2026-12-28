@@ -1,0 +1,162 @@
+{
+  "default": {
+    "file": "default.mtv",
+    "lang": "en",
+    "gender": "male",
+    "source": "voice-zero (bill_boerst)",
+    "licence": "CC0-1.0",
+    "transcript": "This is a LibriVox recording. All LibriVox recordings are in the public domain."
+  },
+  "miles": {
+    "file": "miles.mtv",
+    "lang": "en",
+    "gender": "male",
+    "source": "VCTK by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, CSTR, University of Edinburgh (p311_023_enhanced, cleaned by Kyutai with ai-coustics)",
+    "licence": "CC-BY-4.0",
+    "transcript": "If the red of the second bow falls upon the green of the first, the result is to give a bow with an abnormally wide yellow band."
+  },
+  "hugh": {
+    "file": "hugh.mtv",
+    "lang": "en",
+    "gender": "male",
+    "source": "VCTK by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, CSTR, University of Edinburgh (p226_023_enhanced, cleaned by Kyutai with ai-coustics)",
+    "licence": "CC-BY-4.0",
+    "transcript": "If the red of the second bow falls upon the green of the first, the result is to give a bow with an abnormally wide yellow band,"
+  },
+  "edwin": {
+    "file": "edwin.mtv",
+    "lang": "en",
+    "gender": "male",
+    "source": "VCTK by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, CSTR, University of Edinburgh (p259_023_enhanced, cleaned by Kyutai with ai-coustics)",
+    "licence": "CC-BY-4.0",
+    "transcript": "If the red of the second bow falls upon the green of a first, the result is to give a bow with an abnormally wide yellow band,"
+  },
+  "maeve": {
+    "file": "maeve.mtv",
+    "lang": "en",
+    "gender": "female",
+    "source": "VCTK by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, CSTR, University of Edinburgh (p234_023_enhanced, cleaned by Kyutai with ai-coustics)",
+    "licence": "CC-BY-4.0",
+    "transcript": "If the red of the second bow falls upon the green of the first, the result is to give a bow with an abnormally wide yellow band."
+  },
+  "bryony": {
+    "file": "bryony.mtv",
+    "lang": "en",
+    "gender": "female",
+    "source": "voice-zero (caro_davy)",
+    "licence": "CC0-1.0",
+    "transcript": "All LibriVox recordings are in the public domain. For more information or to volunteer, please visit Librivox.org."
+  },
+  "delia": {
+    "file": "delia.mtv",
+    "lang": "en",
+    "gender": "female",
+    "source": "VCTK by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, CSTR, University of Edinburgh (p225_023_enhanced, cleaned by Kyutai with ai-coustics)",
+    "licence": "CC-BY-4.0",
+    "transcript": "If the red of a second bough falls upon the green of the first, the result is to give a bow with an abnormally wide yellow band,"
+  },
+  "pippa": {
+    "file": "pippa.mtv",
+    "lang": "en",
+    "gender": "female",
+    "source": "VCTK by Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, CSTR, University of Edinburgh (p244_023_enhanced, cleaned by Kyutai with ai-coustics)",
+    "licence": "CC-BY-4.0",
+    "transcript": "If the red of the second bow falls upon the green of the first, the result is to give a bow with an ordinarily wide yellow band."
+  },
+  "announcer": {
+    "file": "announcer.mtv",
+    "lang": "en",
+    "gender": "female",
+    "source": "Mozilla Common Voice 17.0 (amelia, clip 20026430)",
+    "licence": "CC0-1.0",
+    "transcript": "It is part of the National Underground Railroad Network"
+  },
+  "de-felix": {
+    "file": "de-felix.mtv",
+    "lang": "de",
+    "gender": "male",
+    "source": "FLEURS de_de (felix, recording 6774134272436393651, cleaned with NVIDIA NemotronLabs RE-USE)",
+    "licence": "CC-BY-4.0 (audio), CC-BY-SA-4.0 (FLoRes transcript)",
+    "transcript": "Man darf gespannt sein, was aus der Tastatur werden wird, wenn etwas"
+  },
+  "de-jonas": {
+    "file": "de-jonas.mtv",
+    "lang": "de",
+    "gender": "male",
+    "source": "FLEURS de_de (jonas, recording 10620521323866707798)",
+    "licence": "CC-BY-4.0 (audio), CC-BY-SA-4.0 (FLoRes transcript)",
+    "transcript": "jeden, vom König bis zum einfachen Bürger."
+  },
+  "de-lena": {
+    "file": "de-lena.mtv",
+    "lang": "de",
+    "gender": "female",
+    "source": "FLEURS de_de (lena, recording 16645553644417742468)",
+    "licence": "CC-BY-4.0 (audio), CC-BY-SA-4.0 (FLoRes transcript)",
+    "transcript": "Partikeln – Neutronen und Protonen."
+  },
+  "fr-louis": {
+    "file": "fr-louis.mtv",
+    "lang": "fr",
+    "gender": "male",
+    "source": "FLEURS fr_fr (louis, recording 10564849115787213674, cleaned with NVIDIA NemotronLabs RE-USE)",
+    "licence": "CC-BY-4.0 (audio), CC-BY-SA-4.0 (FLoRes transcript)",
+    "transcript": "très vivante des penchants spirituels de Muhammad."
+  },
+  "fr-chloe": {
+    "file": "fr-chloe.mtv",
+    "lang": "fr",
+    "gender": "female",
+    "source": "FLEURS fr_fr (chloe, recording 12745701077789158996, cleaned with NVIDIA NemotronLabs RE-USE)",
+    "licence": "CC-BY-4.0 (audio), CC-BY-SA-4.0 (FLoRes transcript)",
+    "transcript": "Il peut être tiré en fil fin, qui peut être tordu et tressé."
+  },
+  "fr-camille": {
+    "file": "fr-camille.mtv",
+    "lang": "fr",
+    "gender": "female",
+    "source": "FLEURS fr_fr (camille, recording 12745701077789158996)",
+    "licence": "CC-BY-4.0 (audio), CC-BY-SA-4.0 (FLoRes transcript)",
+    "transcript": "Il peut être tiré en fil fin, qui peut être tordu"
+  },
+  "es-diego": {
+    "file": "es-diego.mtv",
+    "lang": "es",
+    "gender": "male",
+    "source": "FLEURS es_419 (diego, recording 6908508761478927925, cleaned with NVIDIA NemotronLabs RE-USE)",
+    "licence": "CC-BY-4.0 (audio), CC-BY-SA-4.0 (FLoRes transcript)",
+    "transcript": "Sus adeptos se proponen adoptar ciertas formas de vida"
+  },
+  "es-carmen": {
+    "file": "es-carmen.mtv",
+    "lang": "es",
+    "gender": "female",
+    "source": "FLEURS es_419 (carmen, recording 3353234358838035223, cleaned with NVIDIA NemotronLabs RE-USE)",
+    "licence": "CC-BY-4.0 (audio), CC-BY-SA-4.0 (FLoRes transcript)",
+    "transcript": "Un ejemplo es visitar, tomar fotografías"
+  },
+  "es-lucia": {
+    "file": "es-lucia.mtv",
+    "lang": "es",
+    "gender": "female",
+    "source": "FLEURS es_419 (lucia, recording 3098223863013106026)",
+    "licence": "CC-BY-4.0 (audio), CC-BY-SA-4.0 (FLoRes transcript)",
+    "transcript": "en las aves que todavía las asemejan a los dinosaurios."
+  },
+  "pt-rafael": {
+    "file": "pt-rafael.mtv",
+    "lang": "pt",
+    "gender": "male",
+    "source": "FLEURS pt_br (rafael, recording 16998522646680071214, cleaned with NVIDIA NemotronLabs RE-USE)",
+    "licence": "CC-BY-4.0 (audio), CC-BY-SA-4.0 (FLoRes transcript)",
+    "transcript": "quilômetros de espessura no lado visível"
+  },
+  "pt-beatriz": {
+    "file": "pt-beatriz.mtv",
+    "lang": "pt",
+    "gender": "female",
+    "source": "FLEURS pt_br (beatriz, recording 15778619102129095205, cleaned with NVIDIA NemotronLabs RE-USE)",
+    "licence": "CC-BY-4.0 (audio), CC-BY-SA-4.0 (FLoRes transcript)",
+    "transcript": "pode decidir que criar um bebê não é do interesse deles,"
+  }
+}

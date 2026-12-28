@@ -1,0 +1,7 @@
+[submodule "crates/speech/parakeet.cpp"]
+	path = crates/speech/parakeet.cpp
+	url = https://github.com/mudler/parakeet.cpp.git
+	ignore = dirty
+[submodule "crates/voice/neutts"]
+	path = crates/voice/neutts
+	url = https://github.com/neuphonic/neutts.git

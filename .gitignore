@@ -1,0 +1,30 @@
+target/
+node_modules/
+__pycache__/
+.secrets/
+# Scratch files, logs and worktrees of checks and builds.
+/temp/
+# A Task Hub started from this folder keeps accounts and Cards here.
+*.db
+*.db-shm
+*.db-wal
+# Written by the Tauri build.
+**/gen/schemas/
+bridge/desktop/ui/theme.css
+bridge/desktop/ui/dom.js
+app/ui/theme.css
+app/ui/dom.js
+bridge/desktop/ui/*.woff2
+app/ui/*.woff2
+# Downloaded by the release workflow and put in the Windows installer.
+packaging/windows/MicrosoftEdgeWebview2Setup.exe
+
+# Installers from a Release workflow run, kept here to install by hand
+/installers/
+bridge/desktop/binaries/
+
+# Settings of one computer.
+AGENTS.local.md
+packaging/ios/local.env
+packaging/cdn/local.env
+packaging/public/local.env
